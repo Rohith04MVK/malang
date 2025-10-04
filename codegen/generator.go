@@ -163,7 +163,9 @@ func inferType(expression ast.ASTNode, declaredVars map[string]string) string {
 		if t, ok := declaredVars[e.Name]; ok {
 			return t
 		} else {
-			panic(fmt.Sprintf("Undeclared identifier %s during type inference", e.Name))
+			// Return a default type instead of panicking
+			fmt.Printf("Warning: Undeclared identifier %s during type inference, assuming int\n", e.Name)
+			return "int"
 		}
 	case ast.BinaryExpression: // Now handles more operators
 		if e.Operator == "+" {
@@ -237,7 +239,11 @@ func expressionUsesStrconv(expression ast.ASTNode) bool {
 	case ast.IntegerLiteral:
 		return true // Integer literals within Parayu always need strconv
 	case ast.Identifier:
-		return e.Type == "int" //needs conversion if it is an int
+		// Check if we have type information, default to false if unknown
+		if e.Type == "" {
+			return false
+		}
+		return e.Type == "int" // needs conversion if it is an int
 	case ast.BinaryExpression:
 		return expressionUsesStrconv(e.Left) || expressionUsesStrconv(e.Right)
 	default:
